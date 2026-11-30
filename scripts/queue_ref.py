@@ -67,6 +67,20 @@ def ref_state(repo, branch):
     return "absent", status
 
 
+def group_state(repo, branch, sha):
+    """ref_state, plus: a group whose commit reached main was merged, not superseded."""
+    state, status = ref_state(repo, branch)
+    if state != "absent":
+        return state, status
+    code, body = request("GET", f"repos/{repo}/compare/{sha}...main")
+    relation = body.get("status") if code == 200 and isinstance(body, dict) else None
+    if relation in ("ahead", "identical"):  # GUARD-MERGED
+        return "merged", code
+    if relation not in ("diverged", "behind"):  # GUARD-COMPARE
+        return "unknown", code
+    return "absent", status
+
+
 def watch(seconds):
     repo = os.environ["GITHUB_REPOSITORY"]
     ref = os.environ.get("QUEUE_REF", "")
@@ -78,7 +92,7 @@ def watch(seconds):
             if not branch.startswith(PREFIX):
                 print(f"not a queue ref: {ref}; never failing")
             else:
-                state, status = ref_state(repo, branch)
+                state, status = group_state(repo, branch, os.environ.get("GITHUB_SHA", ""))
                 print(f"{time.strftime('%H:%M:%S', time.gmtime())} {branch}: {state} (HTTP {status})", flush=True)
                 if state == "absent":
                     print("::error::superseded merge group: queue ref is proven absent")
@@ -117,18 +131,19 @@ def reap():
         b = r.get("head_branch") or ""
         if r.get("event") != "merge_group" or not b.startswith(PREFIX):
             continue
-        if b not in states:
-            states[b] = ref_state(repo, b)
+        key = (b, r.get("head_sha") or "")
+        if key not in states:
+            states[key] = group_state(repo, *key)
     for r in runs:
         b = r.get("head_branch") or ""
-        print(f"run {r['id']} {r.get('name')} {b} -> {states.get(b)}")
+        print(f"run {r['id']} {r.get('name')} {b} -> {states.get((b, r.get('head_sha') or ''))}")
     unknown = [b for b, s in states.items() if s[0] == "unknown"]
     if unknown:  # GUARD-ABORT
         print(f"UNKNOWN refs {unknown}; cancelling nothing")
         return 2
     for r in runs:
         b = r.get("head_branch") or ""
-        if states.get(b, ("present",))[0] != "present":
+        if states.get((b, r.get("head_sha") or ""), ("present",))[0] == "absent":
             code, body = request("POST", f"repos/{repo}/actions/runs/{r['id']}/cancel")
             print(f"{time.strftime('%H:%M:%S', time.gmtime())} CANCEL run {r['id']} {b}: HTTP {code}")
     return 0

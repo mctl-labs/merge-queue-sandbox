@@ -31,6 +31,10 @@ BAD = {
 }
 
 
+def diverged(path):
+    return (200, {"status": "diverged"})
+
+
 class Case(unittest.TestCase):
     def run_script(self, args, routes, ref=None):
         cancels = []
@@ -56,6 +60,8 @@ class Case(unittest.TestCase):
                     status = p.split("status=")[1].split("&")[0]
                     page = int(p.split("&page=")[1])
                     self.reply(routes["list"](status, page))
+                elif "/compare/" in p:
+                    self.reply(routes.get("cmp", diverged)(p))
                 else:
                     self.reply(routes["ref"](p.split("/git/ref/heads/")[1]))
 
@@ -67,7 +73,7 @@ class Case(unittest.TestCase):
         t = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
         t.start()
         env = dict(os.environ, QR_API=f"http://127.0.0.1:{srv.server_port}", GITHUB_REPOSITORY="o/r",
-                   GH_TOKEN="stub", QR_INTERVAL="0.05", QR_PASSES="1", QUEUE_REF=ref or "")
+                   GH_TOKEN="stub", GITHUB_SHA="aaa", QR_INTERVAL="0.05", QR_PASSES="1", QUEUE_REF=ref or "")
         try:
             p = subprocess.run([sys.executable, SCRIPT, *args], env=env, capture_output=True, text=True, timeout=60)
         finally:
@@ -134,6 +140,25 @@ class Reap(Case):
             return (200, {"workflow_runs": []})
         p, c = self.run_script(["reap"], {"list": listing, "ref": healthy})
         self.assertEqual(c, [], p.stdout)
+
+
+class Merged(Case):
+    def test_merged_group_is_not_cancelled_or_failed(self):
+        for rel in ("ahead", "identical"):
+            routes = {"list": runs_listing, "ref": healthy, "cmp": lambda p: (200, {"status": rel})}
+            p, c = self.run_script(["reap"], routes)
+            self.assertEqual(c, [], p.stdout)
+            p, _ = self.run_script(["watch", "0.1"], routes, "refs/heads/" + GONE)
+            self.assertEqual(p.returncode, 0, p.stdout)
+
+    def test_unreadable_compare_is_unknown(self):
+        for name, resp in list(BAD.items()) + [("404", NOTFOUND)]:
+            with self.subTest(name):
+                routes = {"list": runs_listing, "ref": healthy, "cmp": lambda p: resp}
+                p, c = self.run_script(["reap"], routes)
+                self.assertEqual(c, [], p.stdout)
+                p, _ = self.run_script(["watch", "0.1"], routes, "refs/heads/" + GONE)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
 
 class Watch(Case):
