@@ -34,6 +34,8 @@ jobs:
   validate-2:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - run: "! test -f canary/bad.txt || { test ${{ github.event_name }} != merge_group; }"
       - run: sleep ${{ github.event_name == 'pull_request' && 3 || 90 }}
   validate-3:
     runs-on: ubuntu-latest
