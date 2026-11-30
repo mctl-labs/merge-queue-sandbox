@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [validate-1, validate-2, validate-3, validate-4, zitadel-iac]
     runs-on: ubuntu-latest
     steps:
