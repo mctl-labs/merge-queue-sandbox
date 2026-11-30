@@ -30,66 +30,31 @@ jobs:
   validate-1:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 60 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
   validate-2:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 90 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 90 }}
   validate-3:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 120 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 120 }}
   validate-4:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 150 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 150 }}
   reserved-hosts:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 100 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 100 }}
   zitadel-iac:
     name: zitadel-iac root
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 60 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
   glovo-m1:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 200 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 200 }}

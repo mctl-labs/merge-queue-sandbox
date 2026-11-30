@@ -16,41 +16,21 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 5 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 5 }}
   discover:
     needs: changes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 5 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 5 }}
   plan:
     needs: [changes, discover]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 80 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 80 }}
   assert-scripts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: work with queue-ref watch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
-        run: python3 scripts/queue_ref.py watch ${{ github.event_name == 'pull_request' && 3 || 60 }}
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
   cloudflare-plan:
     name: cloudflare-plan
     needs: [changes, discover, plan, assert-scripts]
