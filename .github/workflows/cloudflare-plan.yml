@@ -34,7 +34,7 @@ jobs:
   cloudflare-plan:
     name: cloudflare-plan
     needs: [changes, discover, plan, assert-scripts]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Verdict
