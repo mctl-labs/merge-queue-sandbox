@@ -1,0 +1,60 @@
+name: Validate Manifests
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+concurrency:
+  group: >-
+    ${{ github.event_name == 'push' && format('validate-manifests-push-{0}', github.ref)
+    || github.event_name == 'pull_request' && format('validate-manifests-pr-{0}', github.event.pull_request.number)
+    || format('validate-manifests-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: always()
+    needs: [validate-1, validate-2, validate-3, validate-4, zitadel-iac]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every validate shard succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'length == 5 and all(.[]; .result == "success")' > /dev/null
+  validate-1:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
+  validate-2:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 90 }}
+  validate-3:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 120 }}
+  validate-4:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 150 }}
+  reserved-hosts:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 100 }}
+  zitadel-iac:
+    name: zitadel-iac root
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
+  glovo-m1:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 200 }}

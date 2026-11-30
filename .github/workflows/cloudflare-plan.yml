@@ -1,0 +1,44 @@
+name: Cloudflare Plan
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+concurrency:
+  group: >-
+    ${{ github.event_name == 'pull_request' && format('cloudflare-plan-pr-{0}', github.event.pull_request.number)
+    || format('cloudflare-plan-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 5 }}
+  discover:
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 5 }}
+  plan:
+    needs: [changes, discover]
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 80 }}
+  assert-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ github.event_name == 'pull_request' && 3 || 60 }}
+  cloudflare-plan:
+    name: cloudflare-plan
+    needs: [changes, discover, plan, assert-scripts]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verdict
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success")' > /dev/null
